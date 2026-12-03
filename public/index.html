@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Venta de Motos</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+    form { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0; }
+    input, button { padding: .5rem; }
+  </style>
+</head>
+<body>
+  <h1>🏍️ Venta de Motos</h1>
+  <form id="form">
+    <input name="marca" placeholder="Marca" required>
+    <input name="modelo" placeholder="Modelo" required>
+    <input name="anio" type="number" placeholder="Año">
+    <input name="precio" type="number" placeholder="Precio">
+    <button>Agregar</button>
+  </form>
+  <div class="grid" id="lista"></div>
+  <script>
+    async function cargar() {
+      const motos = await (await fetch("/motos")).json();
+      document.getElementById("lista").innerHTML = motos.map(m =>
+        `<div class="card"><h3>${m.marca} ${m.modelo}</h3><p>Año: ${m.anio ?? "-"}</p><p><b>$${m.precio ?? "-"}</b></p></div>`
+      ).join("");
+    }
+    document.getElementById("form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      await fetch("/motos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+      e.target.reset();
+      cargar();
+    });
+    cargar();
+  </script>
+</body>
+</html>
